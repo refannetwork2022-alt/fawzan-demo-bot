@@ -78,10 +78,10 @@
     .c-red { color: #ef4444; } .c-purple { color: #a855f7; } .c-gold { color: #fbbf24; }
 
     /* ── BODY GRID ── */
-    .body-grid { display: flex; flex: 1; overflow: hidden; }
+    .body-grid { display: flex; flex: 1; overflow: hidden; min-height: 0; }
 
     /* ── LEFT PANEL: CONVERSATIONS ── */
-    .conv-panel { width: 380px; min-width: 320px; border-right: 1px solid #1e1e35; display: flex; flex-direction: column; background: #0d0d1f; }
+    .conv-panel { width: 380px; min-width: 320px; border-right: 1px solid #1e1e35; display: flex; flex-direction: column; background: #0d0d1f; height: 100%; min-height: 0; }
     .panel-header { padding: 14px 18px; border-bottom: 1px solid #1e1e35; display: flex; justify-content: space-between; align-items: center; }
     .panel-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #888; }
     .filter-btns button {
@@ -90,7 +90,7 @@
       transition: all .2s;
     }
     .filter-btns button.active { background: #6c2bd9; border-color: #6c2bd9; color: #fff; }
-    .conv-list { flex: 1; overflow-y: auto; }
+    .conv-list { flex: 1; overflow-y: auto; min-height: 0; }
     .conv-item {
       padding: 14px 18px; cursor: pointer; border-bottom: 1px solid #1a1a2e;
       transition: background .15s; border-left: 3px solid transparent; position: relative;
@@ -263,12 +263,14 @@
     <span>AI Architect</span>
   </div>
   <div class="sidebar-nav">
-    <div class="nav-item active"><span class="nav-icon">📊</span> Dashboard</div>
-    <div class="nav-item"><span class="nav-icon">💬</span> Conversations</div>
-    <div class="nav-item"><span class="nav-icon">🤖</span> AI Bots</div>
-    <div class="nav-item"><span class="nav-icon">📈</span> Analytics</div>
-    <div class="nav-item"><span class="nav-icon">⚙️</span> Settings</div>
-    <div class="nav-item"><span class="nav-icon">🛠️</span> Support</div>
+    <div class="nav-item active" onclick="showView('dashboard',this)"><span class="nav-icon">📊</span> Dashboard</div>
+    <div class="nav-item" onclick="showView('conversations',this)"><span class="nav-icon">💬</span> Conversations</div>
+    <div class="nav-item" onclick="showView('bots',this)"><span class="nav-icon">🤖</span> AI Bots</div>
+    <div class="nav-item" onclick="showView('analytics',this)"><span class="nav-icon">📈</span> Analytics</div>
+    <div class="nav-item" onclick="showView('clients',this)"><span class="nav-icon">👥</span> Clients</div>
+    <div class="nav-item" onclick="showView('reports',this)"><span class="nav-icon">📧</span> Reports</div>
+    <div class="nav-item" onclick="showView('settings',this)"><span class="nav-icon">⚙️</span> Settings</div>
+    <div class="nav-item" onclick="showView('support',this)"><span class="nav-icon">🛠️</span> Support</div>
   </div>
   <div class="sidebar-bottom">
     <p><span class="online-dot"></span>System Online</p>
@@ -337,6 +339,12 @@
           <button onclick="setFilter('urgent',this)">🔴 Alert</button>
           <button onclick="setFilter('done',this)">✅ Done</button>
         </div>
+      </div>
+      <div style="padding:8px 12px;border-bottom:1px solid #1e1e35;">
+        <input id="conv-search" type="text" placeholder="🔍 Search conversations..."
+          oninput="renderConvList()"
+          style="width:100%;background:#12122a;border:1px solid #2a2a45;color:#e0e0e0;
+                 border-radius:7px;padding:7px 12px;font-size:0.78rem;outline:none;font-family:inherit;">
       </div>
       <div class="conv-list" id="conv-list"></div>
     </div>
@@ -456,6 +464,45 @@ const ACTIVITY_ITEMS = [
   { dot:'blue', text:'Lead Captured: <b>Aisha Khalid</b> asked about package pricing.', time:'18 min ago' },
 ];
 
+const FAKE_CLIENTS = [
+  {
+    id: 'cl1', clinic: 'Dubai Glow Clinic', contact: 'Dr. Layla Al Rashid',
+    email: 'layla@dubaiglow.ae', pkg: 'premium', setup: 2000, monthly: 500,
+    start: 'Feb 1, 2026', nextBilling: 'May 1, 2026',
+    bots: 'WhatsApp + Instagram + DM Funnel', messages: 1284, bookings: 48, satisfaction: '96%'
+  },
+  {
+    id: 'cl2', clinic: 'Radiance Beauty Center', contact: 'Dr. Mariam Al Zaabi',
+    email: 'info@radiancebeauty.ae', pkg: 'ultimate', setup: 3000, monthly: 900,
+    start: 'Jan 15, 2026', nextBilling: 'Apr 15, 2026',
+    bots: 'WhatsApp + Instagram + DM Funnel + Email', messages: 2100, bookings: 87, satisfaction: '98%'
+  },
+  {
+    id: 'cl3', clinic: 'Lumina Aesthetics Dubai', contact: 'Dr. Sara Hassan',
+    email: 'sara@luminaae.com', pkg: 'basic', setup: 1500, monthly: 400,
+    start: 'Mar 10, 2026', nextBilling: 'May 10, 2026',
+    bots: 'WhatsApp only', messages: 456, bookings: 19, satisfaction: '94%'
+  }
+];
+
+const FAKE_REPORTS = [
+  {
+    clinic: 'Dubai Glow Clinic', period: 'Week of Mar 31 – Apr 6, 2026', sent: false, sentAt: '',
+    metrics: { messages: 312, autoRate: '94%', bookings: 13, noShows: 2, revenue: '$4,200', topQuery: 'Botox pricing (38%)' },
+    summary: 'Exceptional week — AI handled 94% of inquiries automatically. 13 new bookings confirmed. DM Funnel campaign drove 4 direct conversions. Recommend promoting Friday afternoon slots which had 3 cancellations.'
+  },
+  {
+    clinic: 'Radiance Beauty Center', period: 'Week of Mar 31 – Apr 6, 2026', sent: true, sentAt: 'Apr 7, 2026 at 9:00 AM',
+    metrics: { messages: 528, autoRate: '97%', bookings: 22, noShows: 1, revenue: '$8,800', topQuery: 'Filler packages (31%)' },
+    summary: 'Best week on record. 97% AI autonomy rate. 22 bookings — 15% increase from last week. DM Funnel campaign had 34% click rate. Filler package inquiry spike suggests running a promotion next week.'
+  },
+  {
+    clinic: 'Lumina Aesthetics Dubai', period: 'Week of Mar 31 – Apr 6, 2026', sent: false, sentAt: '',
+    metrics: { messages: 98, autoRate: '89%', bookings: 4, noShows: 1, revenue: '$1,600', topQuery: 'Laser hair removal (44%)' },
+    summary: 'Good progress for a new client. 89% AI handling rate — will improve as bot learns more services. Recommend adding laser pricing FAQ to improve auto-rate to 95%+.'
+  }
+];
+
 const TOAST_EVENTS = [
   { type:'success', icon:'✅', title:'New Lead Captured', msg:'Fatima Al Rashid showing high booking intent.' },
   { type:'warning', icon:'⚠️', title:'Needs Human Attention', msg:'Sara Hassan: Sensitive case — specialist required.' },
@@ -479,10 +526,41 @@ let statsData = {
 // ══════════════════════════════════════════
 // RENDER CONVERSATIONS
 // ══════════════════════════════════════════
+function renderAllConvTable() {
+  const q = (document.getElementById('conv-search')?.value || '').toLowerCase();
+  const list = convos.filter(c => !q || c.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q));
+  const el = document.getElementById('all-conv-table');
+  if (!el) return;
+  el.innerHTML = `
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:#0d0d1f;font-size:.72rem;color:#555;text-transform:uppercase;letter-spacing:.5px">
+        <th style="padding:12px 20px;text-align:left">Customer</th>
+        <th style="padding:12px 20px;text-align:left">Message</th>
+        <th style="padding:12px 20px;text-align:left">Channel</th>
+        <th style="padding:12px 20px;text-align:left">Status</th>
+        <th style="padding:12px 20px;text-align:left">Time</th>
+      </tr></thead>
+      <tbody>${list.map(c=>`
+        <tr onclick="showView('dashboard',document.querySelector('.nav-item'));setTimeout(()=>openConv('${c.id}'),100)"
+            style="border-bottom:1px solid #1a1a2e;cursor:pointer;transition:background .15s"
+            onmouseover="this.style.background='#0d0d1f'" onmouseout="this.style.background=''">
+          <td style="padding:14px 20px;font-weight:600;font-size:.88rem">${c.name}</td>
+          <td style="padding:14px 20px;font-size:.8rem;color:#888;max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.preview}</td>
+          <td style="padding:14px 20px"><span class="badge ${c.channel==='wa'?'badge-wa':'badge-ig'}">${c.channel==='wa'?'WhatsApp':'Instagram'}</span></td>
+          <td style="padding:14px 20px"><span class="badge ${c.urgent?'badge-alert':c.status==='done'?'badge-done':'badge-ai'}">${c.urgent?'⚠️ Alert':c.status==='done'?'✅ Done':'🤖 Active'}</span></td>
+          <td style="padding:14px 20px;font-size:.75rem;color:#555">${c.time}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+    ${list.length===0?'<div style="padding:40px;text-align:center;color:#444">No conversations found</div>':''}`;
+}
+
 function renderConvList() {
+  const q = (document.getElementById('conv-search')?.value || '').toLowerCase();
   let list = convos;
   if (currentFilter === 'urgent') list = list.filter(c => c.urgent);
   if (currentFilter === 'done') list = list.filter(c => c.status === 'done');
+  if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.preview.toLowerCase().includes(q));
 
   const html = list.map(c => `
     <div class="conv-item ${c.urgent ? 'urgent' : ''} ${currentConvId === c.id ? 'active' : ''}"
@@ -509,6 +587,167 @@ function setFilter(f, btn) {
   document.querySelectorAll('.filter-btns button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderConvList();
+}
+
+// ══════════════════════════════════════════
+// SIDEBAR NAVIGATION
+// ══════════════════════════════════════════
+const VIEW_CONTENT = {
+  bots: `<div style="padding:40px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:16px">🤖</div>
+    <h2 style="color:#fff;margin-bottom:8px">AI Bots</h2>
+    <p style="color:#666;font-size:.88rem;margin-bottom:24px">Your active automation bots</p>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto">
+      ${['WhatsApp AI Bot — Dubai Glow Clinic','Instagram AI Bot — Dubai Glow Clinic'].map((b,i)=>`
+      <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:10px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-weight:700;font-size:.9rem">${b}</div><div style="font-size:.72rem;color:#555;margin-top:4px">${i===0?'📱 WhatsApp':'📸 Instagram'} · Active</div></div>
+        <span style="background:#14532d;color:#86efac;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700">LIVE</span>
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:28px">
+      <button onclick="showView('dashboard',document.querySelector('.nav-item'))" style="background:linear-gradient(135deg,#6c2bd9,#e05c1a);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.85rem;font-weight:600;cursor:pointer">+ Add New Bot</button>
+    </div>
+  </div>`,
+
+  analytics: `<div style="padding:32px">
+    <h2 style="color:#fff;margin-bottom:4px">Analytics Overview</h2>
+    <p style="color:#555;font-size:.8rem;margin-bottom:28px">Performance metrics for your automation</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+      ${[['Response Time','1.8s avg','🚀','green'],['Satisfaction','96.4%','⭐','purple'],['Messages Today','248','💬','blue'],['Bookings Made','12','📅','gold']].map(([l,v,i,c])=>`
+      <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:10px;padding:20px">
+        <div style="font-size:1.6rem">${i}</div>
+        <div style="font-size:1.8rem;font-weight:800;color:${c==='green'?'#22c55e':c==='purple'?'#a855f7':c==='gold'?'#fbbf24':'#3b82f6'};margin:8px 0">${v}</div>
+        <div style="font-size:.72rem;color:#555;text-transform:uppercase;letter-spacing:.5px">${l}</div>
+      </div>`).join('')}
+    </div>
+    <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:10px;padding:20px">
+      <div style="font-size:.8rem;color:#888;margin-bottom:16px;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Top Questions Asked</div>
+      ${[['Botox pricing','38%'],['Lip filler cost','24%'],['Booking appointment','19%'],['Laser treatment','12%'],['Recovery time','7%']].map(([q,p])=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span style="font-size:.82rem;color:#ccc">${q}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:80px;height:5px;background:#1e1e35;border-radius:3px;overflow:hidden"><div style="width:${p};height:100%;background:linear-gradient(90deg,#6c2bd9,#e05c1a);border-radius:3px"></div></div>
+          <span style="font-size:.72rem;color:#666">${p}</span>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`,
+
+  settings: `<div style="padding:40px;max-width:500px;margin:0 auto">
+    <h2 style="color:#fff;margin-bottom:4px">Settings</h2>
+    <p style="color:#555;font-size:.8rem;margin-bottom:28px">Configure your automation agency</p>
+    ${[['Agency Name','Fawzan Automation Agency'],['WhatsApp Number','+265894996180'],['Email','abdulshakurfawzan9@gmail.com'],['Timezone','GST (Dubai)']].map(([l,v])=>`
+    <div style="margin-bottom:16px">
+      <label style="font-size:.75rem;color:#666;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px">${l}</label>
+      <input value="${v}" style="width:100%;background:#0d0d1f;border:1px solid #2a2a45;color:#e0e0e0;border-radius:8px;padding:10px 14px;font-size:.85rem;outline:none" readonly>
+    </div>`).join('')}
+    <button style="background:linear-gradient(135deg,#6c2bd9,#e05c1a);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.85rem;font-weight:600;cursor:pointer;margin-top:8px">Save Changes</button>
+  </div>`,
+
+  support: `<div style="padding:40px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:16px">🛠️</div>
+    <h2 style="color:#fff;margin-bottom:8px">Support Center</h2>
+    <p style="color:#666;font-size:.88rem;margin-bottom:28px">Get help with your automation setup</p>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:380px;margin:0 auto">
+      ${[['📧 Email Support','abdulshakurfawzan9@gmail.com','Reply within 4 hours'],['📱 WhatsApp','+265894996180','Direct support line'],['📖 Setup Guide','View full documentation','Step-by-step instructions']].map(([i,t,s])=>`
+      <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:10px;padding:16px 20px;text-align:left">
+        <div style="font-weight:700;font-size:.88rem">${i}</div>
+        <div style="font-size:.8rem;color:#a78bfa;margin-top:4px">${t}</div>
+        <div style="font-size:.72rem;color:#555;margin-top:2px">${s}</div>
+      </div>`).join('')}
+    </div>
+  </div>`
+};
+
+function showView(view, navEl) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  navEl.classList.add('active');
+
+  const mainContent = document.querySelector('.body-grid');
+  const statsRow = document.querySelector('.stats-row');
+
+  if (view === 'dashboard') {
+    statsRow.style.display = '';
+    mainContent.innerHTML = `
+      <div class="conv-panel">
+        <div class="panel-header">
+          <span class="panel-title">Conversations</span>
+          <div class="filter-btns">
+            <button class="active" onclick="setFilter('all',this)">All</button>
+            <button onclick="setFilter('urgent',this)">🔴 Alert</button>
+            <button onclick="setFilter('done',this)">✅ Done</button>
+          </div>
+        </div>
+        <div style="padding:8px 12px;border-bottom:1px solid #1e1e35;">
+          <input id="conv-search" type="text" placeholder="🔍 Search conversations..."
+            oninput="renderConvList()"
+            style="width:100%;background:#12122a;border:1px solid #2a2a45;color:#e0e0e0;border-radius:7px;padding:7px 12px;font-size:0.78rem;outline:none;font-family:inherit;">
+        </div>
+        <div class="conv-list" id="conv-list"></div>
+      </div>
+      <div class="chat-area" id="chat-area">
+        <div class="empty-chat"><div class="big-icon">💬</div><div style="color:#444;font-size:.9rem">Select a conversation</div></div>
+      </div>
+      <div class="right-panel">
+        <div class="right-section">
+          <div class="right-title">Efficiency Pulse</div>
+          <div class="efficiency-grid">
+            <div class="eff-card"><div class="eff-num c-green" id="eff-time">12.5 hrs</div><div class="eff-label">Time Saved Today</div></div>
+            <div class="eff-card"><div class="eff-num c-purple" id="eff-rate">78.4%</div><div class="eff-label">AI Autonomy</div></div>
+          </div>
+          <div class="circle-wrap" style="margin-top:14px">
+            <svg class="circle-svg" width="60" height="60" viewBox="0 0 60 60">
+              <circle class="circle-bg" cx="30" cy="30" r="26"/>
+              <circle class="circle-bar" id="circle-bar" cx="30" cy="30" r="26" stroke-dashoffset="40"/>
+            </svg>
+            <div class="circle-info"><h3 id="circle-pct">78%</h3><p>AI Autonomy<br>Rate</p></div>
+          </div>
+        </div>
+        <div class="right-section">
+          <div class="right-title">AI Recommendation</div>
+          <div class="insight-card" id="insight-card"><span class="insight-icon">💡</span><span id="insight-text">Analyzing patterns...</span></div>
+        </div>
+        <div class="right-section">
+          <div class="right-title">Live Activity Feed</div>
+          <div class="activity-feed" id="activity-feed"></div>
+        </div>
+      </div>`;
+    renderConvList();
+    renderActivityFeed();
+    animateCircle(78.4);
+  } else if (view === 'conversations') {
+    statsRow.style.display = 'none';
+    mainContent.innerHTML = `
+      <div style="width:360px;min-width:300px;border-right:1px solid #1e1e35;display:flex;flex-direction:column;background:#0d0d1f;height:100%;min-height:0">
+        <div style="padding:12px 16px;border-bottom:1px solid #1e1e35;display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+          <span style="font-size:.78rem;font-weight:700;text-transform:uppercase;color:#888">All Conversations (${convos.length})</span>
+          <div class="filter-btns">
+            <button class="active" onclick="setFilter('all',this)">All</button>
+            <button onclick="setFilter('urgent',this)">🔴</button>
+            <button onclick="setFilter('done',this)">✅</button>
+          </div>
+        </div>
+        <div style="padding:8px 12px;border-bottom:1px solid #1e1e35;flex-shrink:0">
+          <input id="conv-search" type="text" placeholder="🔍 Search..."
+            oninput="renderConvList()"
+            style="width:100%;background:#12122a;border:1px solid #2a2a45;color:#e0e0e0;border-radius:7px;padding:7px 12px;font-size:.78rem;outline:none;font-family:inherit;">
+        </div>
+        <div class="conv-list" id="conv-list"></div>
+      </div>
+      <div class="chat-area" id="chat-area" style="height:100%;min-height:0">
+        <div class="empty-chat"><div class="big-icon">💬</div><div style="color:#444;font-size:.9rem">Select a conversation</div></div>
+      </div>`;
+    renderConvList();
+  } else if (view === 'clients') {
+    statsRow.style.display = 'none';
+    mainContent.innerHTML = renderClientsView();
+  } else if (view === 'reports') {
+    statsRow.style.display = 'none';
+    mainContent.innerHTML = renderReportsView();
+  } else {
+    statsRow.style.display = 'none';
+    mainContent.innerHTML = `<div style="flex:1;overflow-y:auto">${VIEW_CONTENT[view] || ''}</div>`;
+  }
 }
 
 // ══════════════════════════════════════════
@@ -732,6 +971,136 @@ function addNewConv() {
   showToast('info', '💬', 'New Conversation', name + ' started a new chat.');
   addActivity();
   newConvCount++;
+}
+
+// ══════════════════════════════════════════
+// CLIENT MANAGEMENT
+// ══════════════════════════════════════════
+function renderClientsView() {
+  const totalMRR = FAKE_CLIENTS.reduce((s, c) => s + c.monthly, 0);
+  const totalSetup = FAKE_CLIENTS.reduce((s, c) => s + c.setup, 0);
+  const pkgMeta = {
+    premium: { label: '⭐ Premium', color: '#a855f7' },
+    ultimate: { label: '💎 Ultimate', color: '#fbbf24' },
+    basic:   { label: '📦 Basic',   color: '#3b82f6' }
+  };
+  return `
+    <div style="flex:1;overflow-y:auto;padding:28px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div>
+          <h2 style="color:#fff;font-size:1.2rem;font-weight:800">Client Management</h2>
+          <p style="color:#555;font-size:.78rem;margin-top:4px">${FAKE_CLIENTS.length} active clients · $${totalMRR}/mo recurring revenue</p>
+        </div>
+        <button onclick="showToast('info','👥','Coming Soon','Client onboarding form will be added here.')" style="background:linear-gradient(135deg,#6c2bd9,#e05c1a);color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer">+ Add Client</button>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap">
+        ${[['Total Clients', FAKE_CLIENTS.length, '#3b82f6'],['Monthly Revenue','$'+totalMRR,'#22c55e'],['Setup Revenue','$'+totalSetup.toLocaleString(),'#fbbf24'],['Active Bots', FAKE_CLIENTS.reduce((s,c)=>s+(c.bots.split('+').length),0), '#a855f7']].map(([l,v,c])=>`
+        <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:10px;padding:16px 22px;flex:1;min-width:120px">
+          <div style="font-size:.68rem;color:#666;text-transform:uppercase;letter-spacing:.5px">${l}</div>
+          <div style="font-size:1.8rem;font-weight:800;color:${c};margin:6px 0">${v}</div>
+        </div>`).join('')}
+      </div>
+      <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:12px;overflow:hidden">
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr style="background:#12122a">
+            ${['Clinic','Package','Start Date','Next Billing','Monthly','Messages','Status','Actions'].map(h=>`<th style="padding:14px 20px;text-align:left;font-size:.7rem;color:#555;text-transform:uppercase;letter-spacing:.5px;font-weight:600">${h}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${FAKE_CLIENTS.map(c=>{
+              const pm = pkgMeta[c.pkg];
+              return `<tr style="border-top:1px solid #1a1a2e;transition:background .15s" onmouseover="this.style.background='#12122a'" onmouseout="this.style.background=''">
+                <td style="padding:16px 20px">
+                  <div style="font-weight:700;font-size:.88rem">${c.clinic}</div>
+                  <div style="font-size:.72rem;color:#666;margin-top:3px">${c.contact}</div>
+                  <div style="font-size:.68rem;color:#444;margin-top:2px">${c.bots}</div>
+                </td>
+                <td style="padding:16px 20px"><span style="background:${pm.color}22;color:${pm.color};padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;border:1px solid ${pm.color}44">${pm.label}</span></td>
+                <td style="padding:16px 20px;font-size:.82rem;color:#888">${c.start}</td>
+                <td style="padding:16px 20px;font-size:.82rem;color:#f97316;font-weight:600">${c.nextBilling}</td>
+                <td style="padding:16px 20px;font-size:.9rem;font-weight:800;color:#22c55e">$${c.monthly}</td>
+                <td style="padding:16px 20px;font-size:.82rem;color:#888">${c.messages.toLocaleString()}</td>
+                <td style="padding:16px 20px"><span style="background:#14532d;color:#86efac;padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700">● Active</span></td>
+                <td style="padding:16px 20px;display:flex;gap:6px;flex-wrap:wrap">
+                  <button onclick="showViewByName('reports')" style="background:#1e1e35;color:#a78bfa;border:1px solid #2a2a45;border-radius:6px;padding:5px 12px;font-size:.72rem;cursor:pointer">📧 Report</button>
+                  <button onclick="showToast('info','📈','Stats','Viewing analytics for ${c.clinic}.')" style="background:#1e1e35;color:#888;border:1px solid #2a2a45;border-radius:6px;padding:5px 12px;font-size:.72rem;cursor:pointer">📈 Stats</button>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderReportsView() {
+  return `
+    <div style="flex:1;overflow-y:auto;padding:28px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <div>
+          <h2 style="color:#fff;font-size:1.2rem;font-weight:800">Weekly Performance Reports</h2>
+          <p style="color:#555;font-size:.78rem;margin-top:4px">AI-generated reports · Week of Mar 31 – Apr 6, 2026</p>
+        </div>
+        <button onclick="sendAllReports()" style="background:linear-gradient(135deg,#6c2bd9,#e05c1a);color:#fff;border:none;border-radius:8px;padding:9px 20px;font-size:.82rem;font-weight:600;cursor:pointer">📧 Send All Reports</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px" id="reports-list">
+        ${FAKE_REPORTS.map((r,i)=>`
+        <div style="background:#0d0d1f;border:1px solid #1e1e35;border-radius:12px;padding:22px;border-left:3px solid ${r.sent?'#22c55e':'#6c2bd9'}" id="report-card-${i}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+            <div>
+              <div style="font-weight:800;font-size:1rem;color:#fff">${r.clinic}</div>
+              <div style="font-size:.75rem;color:#555;margin-top:3px">${r.period}</div>
+              ${r.sent?`<div style="font-size:.68rem;color:#22c55e;margin-top:4px">✅ Sent ${r.sentAt}</div>`:'<div style="font-size:.68rem;color:#f97316;margin-top:4px">⏳ Not sent yet</div>'}
+            </div>
+            ${r.sent?
+              `<span style="background:#14532d;color:#86efac;padding:4px 14px;border-radius:20px;font-size:.72rem;font-weight:700">✅ Delivered</span>`:
+              `<button id="sendbtn-${i}" onclick="sendReport(${i})" style="background:linear-gradient(135deg,#6c2bd9,#e05c1a);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:.78rem;font-weight:600;cursor:pointer">📧 Send Report</button>`
+            }
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+            ${[['Messages',r.metrics.messages.toLocaleString(),'#3b82f6'],['AI Auto Rate',r.metrics.autoRate,'#a855f7'],['Bookings',r.metrics.bookings,'#22c55e'],['No-Shows',r.metrics.noShows,r.metrics.noShows>2?'#ef4444':'#888'],['Revenue',r.metrics.revenue,'#fbbf24'],['Top Query',r.metrics.topQuery,'#f97316']].map(([l,v,c])=>`
+            <div style="background:#12122a;border-radius:8px;padding:10px 12px;border:1px solid #1e1e35">
+              <div style="font-size:.6rem;color:#555;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px">${l}</div>
+              <div style="font-size:.85rem;font-weight:700;color:${c}">${v}</div>
+            </div>`).join('')}
+          </div>
+          <div style="background:#12122a;border-radius:8px;padding:12px 14px;border-left:3px solid #6c2bd9">
+            <div style="font-size:.68rem;color:#6c2bd9;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">🤖 AI Analysis</div>
+            <div style="font-size:.8rem;color:#aaa;line-height:1.6">${r.summary}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function showViewByName(view) {
+  const navItems = document.querySelectorAll('.nav-item');
+  let found = null;
+  navItems.forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+view+"'")) found = n;
+  });
+  if (found) showView(view, found);
+}
+
+function sendReport(idx) {
+  const btn = document.getElementById('sendbtn-' + idx);
+  if (btn) { btn.textContent = 'Sending...'; btn.disabled = true; btn.style.opacity = '0.6'; }
+  setTimeout(() => {
+    FAKE_REPORTS[idx].sent = true;
+    FAKE_REPORTS[idx].sentAt = 'Apr 8, 2026 at ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    showToast('success', '📧', 'Report Sent!', 'Weekly report delivered to ' + FAKE_REPORTS[idx].clinic);
+    showViewByName('reports');
+  }, 1200);
+}
+
+function sendAllReports() {
+  const unsent = FAKE_REPORTS.filter(r => !r.sent);
+  if (!unsent.length) { showToast('info','✅','All Done','All reports already delivered.'); return; }
+  unsent.forEach(r => {
+    r.sent = true;
+    r.sentAt = 'Apr 8, 2026 at ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  });
+  showToast('success','📧','All Reports Sent!', unsent.length + ' reports delivered to clients.');
+  setTimeout(() => showViewByName('reports'), 800);
 }
 
 // ══════════════════════════════════════════

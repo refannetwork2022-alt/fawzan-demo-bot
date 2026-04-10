@@ -66,8 +66,10 @@ AGENCY_INFO = {
                     "Smart appointment booking",
                     "Google Calendar integration",
                     "Automated reminders",
+                    "DM Funnel — comment triggers auto-DM campaigns (1/month)",
                     "Weekly performance reports",
-                    "Priority email support (4-hour response)"
+                    "Priority email support (4-hour response)",
+                    "Monthly optimization check (30-min call)"
                 ],
                 "ar": [
                     "أتمتة واتساب + إنستغرام",
@@ -75,8 +77,10 @@ AGENCY_INFO = {
                     "حجز مواعيد ذكي",
                     "تكامل مع Google Calendar",
                     "تذكيرات تلقائية",
+                    "DM Funnel — حملات رسائل تلقائية عبر التعليقات (مرة/شهر)",
                     "تقارير أداء أسبوعية",
-                    "دعم بريد إلكتروني ذو أولوية (رد في 4 ساعات)"
+                    "دعم بريد إلكتروني ذو أولوية (رد في 4 ساعات)",
+                    "مراجعة تحسين شهرية (مكالمة 30 دقيقة)"
                 ]
             },
             "best_for": {
@@ -92,19 +96,21 @@ AGENCY_INFO = {
             "includes": {
                 "en": [
                     "Everything in Premium, PLUS:",
-                    "Email automation",
-                    "Daily social media content posts",
-                    "Monthly optimization reviews",
+                    "Unlimited DM Funnel campaigns",
+                    "Email automation (follow-ups, post-visit messages)",
+                    "Bi-weekly optimization calls",
                     "Phone support",
-                    "Dedicated account manager"
+                    "Dedicated account manager",
+                    "Multi-location support"
                 ],
                 "ar": [
                     "كل شيء في Premium، بالإضافة إلى:",
-                    "أتمتة البريد الإلكتروني",
-                    "نشر محتوى يومي على وسائل التواصل الاجتماعي",
-                    "مراجعات تحسين شهرية",
+                    "حملات DM Funnel غير محدودة",
+                    "أتمتة البريد الإلكتروني (متابعة، رسائل ما بعد الزيارة)",
+                    "مكالمات تحسين كل أسبوعين",
                     "دعم هاتفي",
-                    "مدير حساب مخصص"
+                    "مدير حساب مخصص",
+                    "دعم متعدد المواقع"
                 ]
             },
             "best_for": {
