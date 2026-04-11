@@ -88,7 +88,7 @@ export async function POST(request) {
 
   } catch (err) {
     console.error('WhatsApp webhook error:', err)
-    return NextResponse.json({ status: 'error', detail: String(err) })
+    return NextResponse.json({ status: 'error', detail: err?.message || JSON.stringify(err) || String(err) })
   }
 }
 
